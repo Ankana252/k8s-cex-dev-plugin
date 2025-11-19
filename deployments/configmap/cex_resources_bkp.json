@@ -1,0 +1,27 @@
+{
+    "cryptoconfigsets":
+    [{
+                "setname":   "CCA_for_customer_1",
+                "project":   "customer-1",
+                "cexmode":   "cca",
+                "apqns":
+                [
+                    {
+                        "adapter":    1,
+                        "domain":     6,
+                        "machineid": ""
+                    },
+                    {
+                        "adapter":    2,
+                        "domain":     6,
+                        "machineid": ""
+                    },
+                    {
+                        "adapter":    7,
+                        "domain":     6,
+                        "machineid": ""
+                    }
+                ]
+            }
+        ]
+}

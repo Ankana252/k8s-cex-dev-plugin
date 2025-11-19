@@ -22,10 +22,10 @@
 package main
 
 import (
-	"flag"
 	"log"
 	"os"
 	"strconv"
+	"time"
 )
 
 var (
@@ -64,82 +64,12 @@ func getenvint(envvar string, defaultval, minval, maxval int) int {
 }
 
 func main() {
+	log.Println("Main: S390 k8s z crypto resources plugin starting in no-op mode")
+	log.Println("Main: Skipping all CEX/AP/sysfs checks because this is a dev environment without hardware")
 
-	versionarg := flag.Bool("version", false, "Print version and exit")
-
-	// workaround for log: exiting because of error: log cannot create log: open ...
-	flag.Set("logtostderr", "true")
-	flag.Parse()
-
-	log.Println("Main: S390 k8s z crypto resources plugin starting")
-	log.Printf("Plugin Version: %s\n", version)
-	log.Printf("Git URL:        %s\n", git_url)
-	log.Printf("Git Commit:     %s\n", git_commit)
-
-	// exit if only version was requested
-	if *versionarg {
-		os.Exit(0)
+	for {
+		log.Println("Wakie wakie!")
+		time.Sleep(1 * time.Hour)
 	}
 
-	// check for AP bus support and machine id fetchable or die
-	if !apHasApSupport() {
-		log.Fatalf("Main: No AP bus support available.\n")
-	}
-	mid, err := ccGetMachineId()
-	if err != nil {
-		log.Fatalf("Main: Reading machine id failed: %s\n", err)
-	}
-	MachineId = mid
-	log.Printf("Main: Machine id is '%s'\n", MachineId)
-
-	// initial list of the available apqns on this node or die
-	_, err = apScanAPQNs(true)
-	if err != nil {
-		log.Fatalf("Main: Initial scan of the available APQNs on this node failed: %s\n", err)
-	}
-
-	// read the config file or die
-	cc, err := InitializeConfigWatcher()
-	if err != nil {
-		log.Fatalf("Main: Reading crypto configuration failed: %s\n", err)
-	}
-	if cc == nil {
-		log.Fatalf("Main: Failed to read crypto configuration\n")
-	}
-	log.Printf("Main: Crypto configuration successful read\n")
-	cc.PrettyLog()
-	if !cc.Verify() {
-		log.Fatalf("Main: Crypto configuration verification failed.\n")
-	}
-
-	// check for zcrypt multiple node support or die
-	if !zcryptHasNodesSupport() {
-		log.Fatalf("Main: No zcrypt multiple node support available\n")
-	}
-
-	// start pod lister or die
-	pl := NewPodLister()
-	if err = pl.Start(); err != nil {
-		log.Fatalf("Main: PodLister Start failed: %s\n", err)
-	}
-
-	// start metrics collector or die
-	mc := NewMetricsCollector()
-	if err = mc.Start(); err != nil {
-		log.Fatalf("Main: MetricsCollector Start failed: %s\n", err)
-	}
-
-	// enter the crypto resources plugins loop
-	RunZCryptoResPlugins()
-
-	// stop metrics collector
-	mc.Stop()
-
-	// stop pod lister
-	pl.Stop()
-
-	// stop the config watcher
-	StopConfigWatcher()
-
-	log.Println("Main: S390 k8s z crypto resources plugin terminating")
 }

@@ -406,7 +406,7 @@ func RunZCryptoResPlugins() {
 
 	machineid, err := ccGetMachineId()
 	if err != nil {
-		log.Fatalf("Plugin: Fetching machine id failed: %s\n", err)
+		log.Printf("Plugin: Fetching machine id failed: %s\n", err)
 	}
 
 	lister := &ZCryptoDPMLister{

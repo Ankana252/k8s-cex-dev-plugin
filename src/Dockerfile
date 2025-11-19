@@ -89,7 +89,7 @@ COPY LICENSE license
 
 WORKDIR /work
 COPY --from=build1 /build1/cex-plugin ./
-COPY --from=build2 /build2/cex-prometheus-exporter ./
+# COPY --from=build2 /build2/cex-prometheus-exporter ./
 
 LABEL name="${LABELNAME}" \
       description="Kubernetes device plug-in for IBM CryptoExpress (CEX) cards for for IBM zSystems and LinuxONE (s390x)" \
@@ -105,5 +105,5 @@ LABEL name="${LABELNAME}" \
 # can be used: as cex-prometheus-exporter container or as container
 # instances for the cex-device-plugin. If no command is given on invocation
 # the last entry point wins. So by default the cex-device-plugin app is started.
-ENTRYPOINT ["/work/cex-prometheus-exporter"]
+# ENTRYPOINT ["/work/cex-prometheus-exporter"]
 ENTRYPOINT ["/work/cex-plugin"]
